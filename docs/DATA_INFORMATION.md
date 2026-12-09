@@ -63,3 +63,5 @@ Net Revenue (net_paid_amount)
 └── Total Reductions
     ├── Retailer Discounts (total_retail_disc_abs + total_coupon_match_disc_abs)
     └── Manufacturer Coupons (total_coupon_disc_abs)
+
+*Note: for calculation of sales metrics, these filters are used: total_coupon_disc_abs > 0 OR total_retail_disc_abs > 0 to handle negative discount which assumed to be error value*
