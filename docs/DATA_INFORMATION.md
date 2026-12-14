@@ -34,34 +34,23 @@ In terms of date coverage,
 - fact_product_promo_weekly, shows number as week_no instead of day, meaning it covers 1-102 weeks, which converts to 102 x 7 = 714 days.
 - fact_campaign_funnel timeline starts at 224 because it covers a new targeted direct mail campaign effort (basically, new campaign) (*Note: Day 1-223 data in other table will preserve as baseline without this new campaign marketing effort*). The timeline itself covers up to day 719 because the final campaign expiration date extend past the transaction cutoff (transaction data itself stops at day 711).
 
-## Business Metrics
+## SQL Files
+There are two kinds of SQL file group:
+1. Analytics Table (saved under sql/analytics)
+2. Exploration (saved under sql/exploration)
 
-### 1. Sales Performance
-Based on fact_sales_daily table, I decided to make waterfall metrics (diagnostics metrics) to identify what drives net revenue, track how performance changes over time, and isolate whether revenue movements come from customer traffic, basket composition, item pricing, or promotional reductions.
+Both folder as self explanatory. To make it clear, the difference is, "analytics" table shows the final output that is used as the source of analysis and dashboard (which includes final transformation of the table). Exploration table just show the process of finding metrics or measurement used for the analysis (which then will be used in analytical tables).
 
----
+For the purpose of the dashboard, I created an SQL Runner that will save the output of analytical tale to CSV, so that later the CSV can directly be used in the dashboard. It is in src/sql_runner_csv.py and is run the same way as src/sql_runner.py with CSV saved under data/analytical_csv
 
-### North Star Metric & Revenue Driver Tree
+Example usage:
+write this on your terminal to save the sales_performance.sql as CSV
+`python src/sql_runner_csv.py sql/analytics/sales_performance.sql`
+after running it, you will have the result in data/analytical_csv/sales_performance.csv
 
-**North Star Metric:** **Net Revenue (`net_paid_amount`)**, representing actual customer out-of-pocket spend after all retailer and manufacturer reductions.
-
-Every movement in Net Revenue decomposes mathematically into two layers:
-
-1. **Gross-to-Net Bridge:**
-   $$\text{Net Revenue} = \text{Gross Revenue} - \text{Total Reductions}$$
-
-2. **Gross Demand Decomposition:**
-   $$\text{Gross Revenue} = \text{Total Purchases} \times \text{Units per Basket} \times \text{Gross Avg Price per Unit}$$
-
-```text
-Net Revenue (net_paid_amount)
-├── Gross Revenue (gross_sales_value)
-│   ├── Total Purchases (distinct_baskets)
-│   └── Gross Monetary Basket Size (gross_sales_value / distinct_baskets)
-│       ├── Units per Basket (total_units / distinct_baskets)
-│       └── Gross Avg Price per Unit (gross_sales_value / total_units)
-└── Total Reductions
-    ├── Retailer Discounts (total_retail_disc_abs + total_coupon_match_disc_abs)
-    └── Manufacturer Coupons (total_coupon_disc_abs)
-
-*Note: for calculation of sales metrics, these filters are used: total_coupon_disc_abs > 0 OR total_retail_disc_abs > 0 to handle negative discount which assumed to be error value*
+### Sales Performance
+The final form of sales performance data is written in sql/analytics/sales_performance.sql
+with details:
+- Aggregated daily in date format YYYY-MM-DD, with assumption being: `day_num = 1` is equal to `2024-01-01`
+- Added month_sales and year_sales column as additional granularity for the analysis purpose
+- Metrics used is as explored on sql/exploration/sales_metrics_exploration.sql and the details of revenue driver tree in `ANALYTICAL_PROCESS.md`
