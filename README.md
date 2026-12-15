@@ -50,3 +50,5 @@ The analytical datasets are sourced from the gold layer of the Retail Marketing 
 
 ## Project Status
 The README will be updated as the project develops, incorporating analytical findings, key insights, dashboard outputs, and final business recommendations.
+
+![Alt text description](imgs/monthly-rev-trend.png)
